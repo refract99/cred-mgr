@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cred-mgr</title>
+<link rel="stylesheet" href="/ui/app.css">
+<script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+<header>
+<h1>cred-mgr</h1>
+<button id="logout" type="button" hidden>Log out</button>
+</header>
+<nav id="nav" hidden>
+<button type="button" data-tab="credentials">Credentials</button>
+<button type="button" data-tab="holders">Holders</button>
+<button type="button" data-tab="system">System</button>
+</nav>
+<section id="login">
+<button id="login-btn" type="button">Sign in with security key</button>
+</section>
+<p id="status" role="status"></p>
+<main id="main"></main>
+</body>
+</html>

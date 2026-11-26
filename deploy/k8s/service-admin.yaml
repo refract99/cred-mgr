@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cred-mgr-vault-admin
+spec:
+  type: ClusterIP
+  selector:
+    app: cred-mgr-vault
+  ports:
+    - name: admin-api
+      port: 9443
+      targetPort: admin-api

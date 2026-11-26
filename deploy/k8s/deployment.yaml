@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cred-mgr-vault
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cred-mgr-vault
+  template:
+    metadata:
+      labels:
+        app: cred-mgr-vault
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      # The vault warns when its key file is group-readable, and fsGroup makes
+      # Secret files group-readable. This copies the key into memory, owner-only.
+      initContainers:
+        - name: kek
+          image: cred-mgr-vault:latest
+          imagePullPolicy: IfNotPresent
+          command: ["install", "-m", "0400", "/run/secrets/kek-src/kek", "/run/secrets/cred-mgr/kek"]
+          volumeMounts:
+            - name: kek-src
+              mountPath: /run/secrets/kek-src
+              readOnly: true
+            - name: kek
+              mountPath: /run/secrets/cred-mgr
+      containers:
+        - name: vault
+          image: cred-mgr-vault:latest
+          imagePullPolicy: IfNotPresent
+          args: ["serve", "--config", "/etc/cred-mgr/vault.toml"]
+          ports:
+            - name: agent-api
+              containerPort: 8443
+            - name: admin-api
+              containerPort: 9443
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: agent-api
+              scheme: HTTPS
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: agent-api
+              scheme: HTTPS
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/cred-mgr
+            - name: config
+              mountPath: /etc/cred-mgr
+            - name: kek
+              mountPath: /run/secrets/cred-mgr
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cred-mgr-vault-data
+        - name: config
+          configMap:
+            name: cred-mgr-vault-config
+            items:
+              - key: vault.toml
+                path: vault.toml
+        - name: kek-src
+          secret:
+            secretName: cred-mgr-vault-kek
+            defaultMode: 0400
+        - name: kek
+          emptyDir:
+            medium: Memory

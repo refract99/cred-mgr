@@ -1,0 +1,12 @@
+[Unit]
+Description=cred-mgr agent for holder %i
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/cred-mgr-agent watch --config %E/cred-mgr/agent.toml --holder %i
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=default.target

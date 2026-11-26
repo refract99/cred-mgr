@@ -1,0 +1,24 @@
+[package]
+name = "cred-mgr-protocol"
+description = "cred-mgr wire protocol: IDs, claims, API types, RFC 7523 and DPoP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cred-mgr-crypto.workspace = true
+base64.workspace = true
+jsonwebtoken.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+ulid.workspace = true
+url.workspace = true

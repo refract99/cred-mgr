@@ -1,0 +1,20 @@
+//! See the cred-mgr-core architecture page for the component that owns each module.
+pub mod api;
+pub mod audit;
+pub mod auth;
+pub mod grants;
+pub mod keys;
+pub mod notify;
+pub mod passphrase;
+pub mod principals;
+pub mod replay;
+pub mod rotation;
+pub mod router;
+pub mod server;
+pub mod session;
+pub mod settings;
+pub mod snapshot;
+pub mod state;
+pub mod store;
+pub mod tls;
+pub mod version;

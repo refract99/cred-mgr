@@ -1,0 +1,18 @@
+# WARNING: tailnet-only. Never applied by default. A NodePort listens on every
+# node interface, so this needs a host firewall that accepts the node port only
+# on the tailnet interface, for example nftables
+#   iifname "tailscale0" tcp dport <node-port> accept
+# before a drop rule, and drops it everywhere else. Do not expose the admin
+# port this way.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cred-mgr-vault-agent-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: cred-mgr-vault
+  ports:
+    - name: agent-api
+      port: 8443
+      targetPort: agent-api

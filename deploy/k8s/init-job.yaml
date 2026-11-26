@@ -1,0 +1,56 @@
+# One-time init of the vault store. Apply this file by name once (never apply
+# the deploy/k8s/ directory), read the admin enrollment code with
+# `kubectl logs job/cred-mgr-vault-init`, then delete the Job and the
+# cred-mgr-vault-init-passphrase Secret. Re-running on an existing store fails
+# with "already initialized".
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cred-mgr-vault-init
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: init
+          image: cred-mgr-vault:latest
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args: ["exec /usr/local/bin/cred-mgr-vault init --config /etc/cred-mgr/vault.toml < /run/secrets/init/passphrase"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/cred-mgr
+            - name: config
+              mountPath: /etc/cred-mgr
+            - name: kek
+              mountPath: /run/secrets/cred-mgr
+              readOnly: true
+            - name: init-passphrase
+              mountPath: /run/secrets/init
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cred-mgr-vault-data
+        - name: config
+          configMap:
+            name: cred-mgr-vault-config
+            items:
+              - key: vault.toml
+                path: vault.toml
+        - name: kek
+          secret:
+            secretName: cred-mgr-vault-kek
+            defaultMode: 0400
+        - name: init-passphrase
+          secret:
+            secretName: cred-mgr-vault-init-passphrase
+            defaultMode: 0400
+            items:
+              - key: passphrase
+                path: passphrase

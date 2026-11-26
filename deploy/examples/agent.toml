@@ -1,0 +1,15 @@
+# Illustrative agent config; the agent's own config component owns the schema.
+# Every address is the operator's to set.
+vault_url = "https://127.0.0.1:8443"
+ca_pem = "~/.config/cred-mgr/vault-ca.pem"
+
+[[holders]]
+name = "example"
+key_dir = "~/.config/cred-mgr/keys"
+env_path = "~/.config/cred-mgr/example.env"
+mode = "render"
+reload_cmd = "systemctl --user reload example.service"
+health_cmd = "systemctl --user is-active example.service"
+# Optional: serve GET /healthz and GET /metrics for this holder's watch process.
+# Unset means no listener. Keep it on loopback; one port per holder.
+# health_listen = "127.0.0.1:9464"

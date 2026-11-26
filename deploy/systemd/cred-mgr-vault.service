@@ -1,0 +1,12 @@
+[Unit]
+Description=cred-mgr vault
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/cred-mgr-vault serve --config %E/cred-mgr/vault.toml
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=default.target

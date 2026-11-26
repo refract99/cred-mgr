@@ -1,0 +1,9 @@
+//! `api` module.
+pub mod admin_credentials;
+pub mod admin_holders;
+pub mod admin_system;
+pub mod delivery;
+pub mod health;
+pub mod token;
+pub mod ui;
+pub mod webauthn;

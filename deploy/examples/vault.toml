@@ -1,0 +1,25 @@
+# Bootstrap file for cred-mgr-vault. Every address, port and SAN below is an
+# example; each one is the operator's to set.
+admin_listen = "127.0.0.1:9443"
+agent_listen = "127.0.0.1:8443"
+data_dir = "/var/lib/cred-mgr"
+notifier_config = "/etc/cred-mgr/notifier.toml"
+# ui_url is the address the browser opens: https, a DNS name (passkeys cannot
+# use an IP), a path ending in /ui, and the same name the browser uses (through
+# a kubectl tunnel, the loopback name and forwarded port). Put that name in
+# tls_sans.
+ui_url = "https://vault.example.net/ui"
+tls_sans = ["127.0.0.1", "vault.example.net"]
+
+[key_provider]
+kind = "tpm"
+
+# Key-file form (k3s: Secret cred-mgr-vault-kek mounted read-only; systemd: a
+# TPM-sealed credential; other hosts: a file on an encrypted disk):
+# [key_provider]
+# kind = "kek-file"
+# kek_path = "/run/secrets/cred-mgr/kek"
+
+# Passphrase form:
+# [key_provider]
+# kind = "passphrase"

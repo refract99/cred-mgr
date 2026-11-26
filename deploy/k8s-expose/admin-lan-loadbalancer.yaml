@@ -1,0 +1,26 @@
+# WARNING: LAN-only. Never applied by default. This gives the admin port its own
+# LAN address. Never forward this address from the WAN, and create no public DNS
+# record for it. From outside the LAN, reach it only over the VPN. The vault
+# terminates TLS itself; never put a TLS-terminating ingress in front of it.
+#
+# Before applying:
+#   - replace <lan-address> with a free LAN address from the MetalLB pool.
+#   - point an internal-only DNS name at that address.
+#   - add the name to tls_sans and set ui_url = "https://<name>/ui" in vault.toml.
+#   - run `cred-mgr-vault reissue-ca` and re-copy ca.pem.
+#   - register passkeys again (`cred-mgr system passkey`) for the new name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cred-mgr-vault-admin-lan
+  namespace: cred-mgr
+  annotations:
+    metallb.universe.tf/loadBalancerIPs: "<lan-address>"
+spec:
+  type: LoadBalancer
+  selector:
+    app: cred-mgr-vault
+  ports:
+    - name: admin-https
+      port: 443
+      targetPort: admin-api

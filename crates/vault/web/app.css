@@ -1,0 +1,98 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #5b6570;
+  --surface: #f3f5f7;
+  --border: #d0d7de;
+  --accent: #0b5fff;
+  --danger: #b42318;
+  --warn: #8a5a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151a;
+    --fg: #e6e9ed;
+    --muted: #9aa5b1;
+    --surface: #1a2027;
+    --border: #2d3641;
+    --accent: #6ea0ff;
+    --danger: #ff8a80;
+    --warn: #f5c04a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 1rem 2rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 { font-size: 1.25rem; }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+}
+
+nav button[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+input, button, select, textarea {
+  font: inherit;
+  font-size: 16px;
+  padding: 0.5rem 0.75rem;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+button { cursor: pointer; }
+
+[hidden] { display: none !important; }
+
+#status { color: var(--muted); min-height: 1.5em; }
+
+.table-wrap { overflow-x: auto; }
+
+table { border-collapse: collapse; width: 100%; }
+
+th, td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.masked { font-family: ui-monospace, monospace; letter-spacing: 0.15em; color: var(--muted); }
+.warn { color: var(--warn); }
+.danger { color: var(--danger); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+
+@media (max-width: 480px) {
+  .form-row { flex-direction: column; }
+  .form-row input, .form-row button, .form-row select { width: 100%; }
+}

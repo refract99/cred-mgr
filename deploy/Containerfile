@@ -1,0 +1,19 @@
+FROM rust:1-bookworm AS build
+WORKDIR /src
+COPY . .
+ARG CRED_MGR_GIT_SHA=unknown
+ENV CRED_MGR_GIT_SHA=$CRED_MGR_GIT_SHA
+RUN cargo build --release --locked -p cred-mgr-vault
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin cmgr \
+    && mkdir -p /var/lib/cred-mgr \
+    && chown 10001:10001 /var/lib/cred-mgr
+COPY --from=build /src/target/release/cred-mgr-vault /usr/local/bin/cred-mgr-vault
+USER 10001
+VOLUME /var/lib/cred-mgr
+ENTRYPOINT ["/usr/local/bin/cred-mgr-vault"]
+CMD ["serve", "--config", "/etc/cred-mgr/vault.toml"]
